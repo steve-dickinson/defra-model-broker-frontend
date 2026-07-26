@@ -1,0 +1,40 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {{ appHeading({ text: heading }) }}
+      <p class="govuk-body-l">
+        Applications use a stable Defra alias. The broker can change the underlying deployment without requiring every application to change supplier SDKs or credentials.
+      </p>
+      <p class="govuk-body">
+        The models shown here are limited by the team and API-key entitlements configured in the broker.
+      </p>
+    </div>
+  </div>
+
+  {% if models | length == 0 %}
+    <p class="govuk-body">No model aliases are currently available to this service.</p>
+  {% endif %}
+
+  {% for model in models %}
+    <section id="{{ model.anchor }}" class="govuk-!-margin-bottom-8">
+      <h2 class="govuk-heading-m">{{ model.display_name }}</h2>
+      <p class="govuk-body">{{ model.description }}</p>
+      {{ govukSummaryList({
+        rows: [
+          { key: { text: "Model alias" }, value: { text: model.id } },
+          { key: { text: "Capabilities" }, value: { text: model.capabilityText } },
+          { key: { text: "Available control profiles" }, value: { text: model.controlProfileLabels | join(', ') } }
+        ]
+      }) }}
+      {{ govukButton({
+        text: "Test " + model.display_name,
+        href: "/playground?model=" + model.id,
+        classes: "govuk-button--secondary"
+      }) }}
+    </section>
+  {% endfor %}
+{% endblock %}

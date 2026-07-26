@@ -1,0 +1,55 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {{ appHeading({ text: heading }) }}
+      <p class="govuk-body-l">
+        See how much of the team's allocation has been spent and which model aliases generated the usage.
+      </p>
+
+      {{ govukSummaryList({
+        rows: [
+          { key: { text: "Team" }, value: { text: usage.team_id } },
+          { key: { text: "Allocated" }, value: { text: usage.allocated | formatCurrency } },
+          { key: { text: "Spent" }, value: { text: usage.spent | formatCurrency } },
+          { key: { text: "Reserved" }, value: { text: usage.reserved | formatCurrency } },
+          { key: { text: "Remaining" }, value: { text: usage.remaining | formatCurrency } }
+        ]
+      }) }}
+
+      {{ govukInsetText({
+        text: "A reservation is a temporary amount held before a provider call. The broker settles it against actual usage and releases any unused amount."
+      }) }}
+    </div>
+  </div>
+
+  <h2 class="govuk-heading-m">Usage by model alias</h2>
+
+  {% if usage.byModel | length %}
+    {{ govukTable({
+      firstCellIsHeader: true,
+      head: [
+        { text: "Model alias" },
+        { text: "Requests", format: "numeric" },
+        { text: "Input tokens", format: "numeric" },
+        { text: "Output tokens", format: "numeric" },
+        { text: "Cost", format: "numeric" }
+      ],
+      rows: tableRows
+    }) }}
+  {% else %}
+    <p class="govuk-body">No completed model requests have been recorded for this team.</p>
+  {% endif %}
+
+  <h2 class="govuk-heading-m">How accounting works</h2>
+  <ol class="govuk-list govuk-list--number govuk-list--spaced">
+    <li>The broker estimates the maximum cost of an eligible request.</li>
+    <li>It reserves that amount before contacting a provider.</li>
+    <li>It records the provider's actual input and output token usage.</li>
+    <li>It charges the actual amount and releases the unused reservation.</li>
+  </ol>
+{% endblock %}

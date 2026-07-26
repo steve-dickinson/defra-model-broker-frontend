@@ -1,0 +1,35 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/panel/macro.njk" import govukPanel %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {{ govukPanel({
+        titleText: "Model response received",
+        html: "The request was routed through the Defra Model Broker"
+      }) }}
+
+      <h2 class="govuk-heading-m govuk-!-margin-top-6">Response</h2>
+      <div class="govuk-inset-text app-model-response">{{ responseText }}</div>
+
+      <h2 class="govuk-heading-m">Request details</h2>
+      {{ govukSummaryList({
+        rows: [
+          { key: { text: "Model alias" }, value: { text: metadata.modelAlias } },
+          { key: { text: "Control profile used" }, value: { text: metadata.controlProfileLabel } },
+          { key: { text: "Data classification" }, value: { text: dataClassification } },
+          { key: { text: "Input tokens" }, value: { text: usage.prompt_tokens } },
+          { key: { text: "Output tokens" }, value: { text: usage.completion_tokens } },
+          { key: { text: "Total tokens" }, value: { text: usage.total_tokens } },
+          { key: { text: "Estimated charge" }, value: { text: metadata.costGbp | formatCurrency } },
+          { key: { text: "Request ID" }, value: { text: metadata.requestId } }
+        ]
+      }) }}
+
+      {{ govukButton({ text: "Test another prompt", href: "/playground" }) }}
+      <p class="govuk-body"><a class="govuk-link" href="/usage">View usage and AI credits</a></p>
+    </div>
+  </div>
+{% endblock %}

@@ -1,7 +1,7 @@
 {
   "name": "defra-model-broker-frontend",
   "version": "0.0.0",
-  "description": "CDP Frontend Template",
+  "description": "GOV.UK frontend for the Defra Model Broker prototype",
   "sideEffects": false,
   "main": "src/index.js",
   "type": "module",

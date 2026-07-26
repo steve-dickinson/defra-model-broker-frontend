@@ -1,221 +1,172 @@
-# defra-model-broker-frontend
+# Defra Model Broker frontend
 
-[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=DEFRA_defra-model-broker-frontend&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=DEFRA_defra-model-broker-frontend)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=DEFRA_defra-model-broker-frontend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DEFRA_defra-model-broker-frontend)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=DEFRA_defra-model-broker-frontend&metric=coverage)](https://sonarcloud.io/summary/new_code?id=DEFRA_defra-model-broker-frontend)
+A server-rendered frontend for exploring the Defra Model Broker prototype.
 
-Core delivery platform Node.js Frontend Template.
+The service follows the structure of the Defra CDP Node.js frontend template and uses GOV.UK Frontend components and patterns. Core journeys work without browser JavaScript. The existing external GOV.UK JavaScript bundle is retained only to progressively enhance components such as error summaries and double-click prevention.
 
-- [Requirements](#requirements)
-  - [Node.js](#nodejs)
-- [Server-side Caching](#server-side-caching)
-- [Redis](#redis)
-- [Local Development](#local-development)
-  - [Setup](#setup)
-  - [Development](#development)
-  - [Production](#production)
-  - [Npm scripts](#npm-scripts)
-  - [Update dependencies](#update-dependencies)
-  - [Formatting](#formatting)
-    - [Windows prettier issue](#windows-prettier-issue)
-- [Docker](#docker)
-  - [Development image](#development-image)
-  - [Production image](#production-image)
-  - [Docker Compose](#docker-compose)
-  - [Dependabot](#dependabot)
-  - [SonarCloud](#sonarcloud)
-- [Licence](#licence)
-  - [About the licence](#about-the-licence)
+## What the frontend demonstrates
 
-## Requirements
+The frontend gives a service team a simple view of the broker capabilities:
 
-### Node.js
+- see the model aliases their API key can use
+- send a prompt through the broker
+- choose a data classification and minimum deployment control profile
+- see the response, token usage, cost and profile actually used
+- view the team's allocation and usage by model alias
+- understand why the broker provides a stable interface across local and managed deployments
 
-Please install Node Version Manager [nvm](https://github.com/creationix/nvm)
+The frontend is deliberately a service-user interface. Administrative operations such as creating teams, changing allocations and issuing keys remain outside this first version.
 
-To use the correct version of Node.js for this application, via nvm:
+## Security model
 
-```bash
-cd defra-model-broker-frontend
-nvm use
-```
+`MODEL_BROKER_API_KEY` is a server-side secret. The Hapi server uses it when calling the Model Broker API. It is never included in HTML, forms or browser JavaScript.
 
-## Server-side Caching
+This prototype must use only synthetic or specifically approved test data.
 
-We use Catbox for server-side caching. By default the service will use CatboxRedis when deployed and CatboxMemory for
-local development.
-You can override the default behaviour by setting the `SESSION_CACHE_ENGINE` environment variable to either `redis` or
-`memory`.
+## Prerequisites
 
-Please note: CatboxMemory (`memory`) is _not_ suitable for production use! The cache will not be shared between each
-instance of the service and it will not persist between restarts.
+- Node.js 24 or later
+- npm
+- the Defra Model Broker backend running on port `8085`
+- a team API key beginning with `dai_`
 
-## Redis
+## Run locally
 
-Redis is an in-memory key-value store. Every instance of a service has access to the same Redis key-value store similar
-to how services might have a database (or MongoDB). All frontend services are given access to a namespaced prefixed that
-matches the service name. e.g. `my-service` will have access to everything in Redis that is prefixed with `my-service`.
+### 1. Configure the frontend
 
-If your service does not require a session cache to be shared between instances or if you don't require Redis, you can
-disable setting `SESSION_CACHE_ENGINE=false` or changing the default value in `src/config/index.js`.
-
-## Proxy
-
-We are using forward-proxy which is set up by default. To make use of this: `import { fetch } from 'undici'` then
-because of the `setGlobalDispatcher(new ProxyAgent(proxyUrl))` calls will use the ProxyAgent Dispatcher
-
-If you are not using Wreck, Axios or Undici or a similar http that uses `Request`. Then you may have to provide the
-proxy dispatcher:
-
-To add the dispatcher to your own client:
-
-```javascript
-import { ProxyAgent } from 'undici'
-
-return await fetch(url, {
-  dispatcher: new ProxyAgent({
-    uri: proxyUrl,
-    keepAliveTimeout: 10,
-    keepAliveMaxTimeout: 10
-  })
-})
-```
-
-## Local Development
-
-### Setup
-
-Install application dependencies:
+Copy the example file:
 
 ```bash
-npm install
+cp .env.example .env
 ```
 
-### Git hooks
+Set `MODEL_BROKER_API_KEY` to a team key generated by the backend:
 
-Install git hooks (optional)
+```dotenv
+MODEL_BROKER_BASE_URL=http://localhost:8085
+MODEL_BROKER_API_KEY=dai_replace_with_your_key
+```
+
+Do not commit `.env` or API keys.
+
+When developing the backend and frontend in neighbouring directories, you can load the backend's saved key into the current shell instead:
 
 ```bash
-npm run git:hooks
+set -a
+source ../defra-model-broker/.local/dev.env
+set +a
+export MODEL_BROKER_API_KEY="$DEFRA_AI_API_KEY"
 ```
 
-### Development
+### 2. Install dependencies
 
-To run the application in `development` mode run:
+```bash
+npm ci
+```
+
+### 3. Start the frontend
 
 ```bash
 npm run dev
 ```
 
-### Production
+Open:
 
-To mimic the application running in `production` mode locally run:
-
-```bash
-npm start
+```text
+http://localhost:3000
 ```
 
-### Npm scripts
+## Follow the first journey
 
-All available Npm scripts can be seen in [package.json](./package.json)
-To view them in your command line run:
+1. Open the homepage and confirm the model count and AI-credit allocation load.
+2. Select **Models** to see the stable aliases available to the frontend key.
+3. Select **Test a model**.
+4. Choose `defra/general-small` for the deterministic mock or `defra/private-local` after setting up Ollama in the backend repository.
+5. Enter a non-sensitive test prompt.
+6. Keep the data classification as `OFFICIAL` and the minimum control profile as `Experimental` for the local prototype.
+7. Submit the form.
+8. Review the model response, token usage, estimated charge, request ID and profile used.
+9. Select **Usage** to see the request reflected in the team's accounting summary.
 
-```bash
-npm run
+All form processing and validation happens on the server. Disabling JavaScript does not prevent the journey from working.
+
+## Routes
+
+| Route | Purpose |
+|---|---|
+| `/` | Dashboard with model access and credit summary |
+| `/models` | Model aliases and available control profiles |
+| `/playground` | Server-rendered prompt form and result |
+| `/usage` | Allocation and usage by model alias |
+| `/about` | Product purpose, portability and control-profile explanation |
+| `/health` | CDP health endpoint retained from the template |
+
+## How a prompt request works
+
+```text
+Browser form submission
+        |
+        v
+Hapi frontend server
+        |  adds the server-side team API key
+        |  validates and forwards policy headers
+        v
+Defra Model Broker
+        |  checks entitlements and AI credits
+        |  filters and ranks eligible deployments
+        v
+Selected model deployment
+        |
+        v
+Server-rendered result page
 ```
 
-### Update dependencies
+The browser never talks directly to OpenAI, Anthropic, Azure, AWS, Ollama or another model provider.
 
-To update dependencies use [npm-check-updates](https://github.com/raineorshine/npm-check-updates):
+## Progressive enhancement
 
-> The following script is a good start. Check out all the options on
-> the [npm-check-updates](https://github.com/raineorshine/npm-check-updates)
+The implementation starts with semantic HTML, links and normal POST forms. Server-side validation returns a GOV.UK error summary and field-level messages. There are no inline scripts or JavaScript-dependent form actions.
 
-```bash
-ncu --interactive --format group
-```
+`src/client/javascripts/application.js` imports GOV.UK Frontend from the existing asset pipeline. It enhances supported components when JavaScript is available; the content and core journeys remain usable without it.
 
-### Formatting
+## Configuration
 
-#### Windows prettier issue
+| Environment variable | Default | Purpose |
+|---|---:|---|
+| `MODEL_BROKER_BASE_URL` | `http://localhost:8085` | Backend API base URL |
+| `MODEL_BROKER_API_KEY` | none | Team API key held by the frontend server |
+| `MODEL_BROKER_REQUEST_TIMEOUT_MS` | `60000` | Backend request timeout |
+| `SERVICE_NAME` | `Defra Model Broker` | Header and page-title service name |
+| `PORT` | `3000` | Frontend listen port |
 
-If you are having issues with formatting of line breaks on Windows update your global git config by running:
+In CDP, provide the API key through the platform's secret-management mechanism rather than source control or a committed environment file.
 
-```bash
-git config --global core.autocrlf false
-```
+## Test and quality checks
 
-## Docker
-
-### Development image
-
-> [!TIP]
-> For Apple Silicon users, you may need to add `--platform linux/amd64` to the `docker run` command to ensure
-> compatibility fEx: `docker build --platform=linux/arm64 --no-cache --tag defra-model-broker-frontend`
-
-Build:
+Use the template commands:
 
 ```bash
-docker build --target development --no-cache --tag defra-model-broker-frontend:development .
+npm test
+npm run lint
+npm run format:check
 ```
 
-Run:
+Also verify the no-JavaScript journey in a browser by disabling JavaScript and submitting the playground form.
 
-```bash
-docker run -p 3000:3000 defra-model-broker-frontend:development
-```
+## Design decisions
 
-### Production image
+### Stable aliases, not provider names
 
-Build:
+The UI displays aliases such as `defra/general-small`. It does not ask users to choose a supplier. Deployment selection is a broker responsibility.
 
-```bash
-docker build --no-cache --tag defra-model-broker-frontend .
-```
+### Server-side provider credentials
 
-Run:
+The frontend holds one broker team key. Supplier credentials remain inside the broker and its provider configuration.
 
-```bash
-docker run -p 3000:3000 defra-model-broker-frontend
-```
+### Explicit policy inputs
 
-### Docker Compose
+The playground exposes classification and minimum control profile because this is a learning prototype. A production service may derive these from workload identity, product policy and the type of information being processed rather than asking an end user on every request.
 
-A local environment with:
+### No administration in the first version
 
-- Floci (replacing Localstack) for AWS services (S3, SQS)
-- Redis
-- MongoDB
-- This service.
-- A commented out backend example.
-
-```bash
-docker compose up --build -d
-```
-
-### Dependabot
-
-We have added an example dependabot configuration file to the repository. You can enable it by renaming
-the [.github/example.dependabot.yml](.github/example.dependabot.yml) to `.github/dependabot.yml`
-
-### SonarCloud
-
-Instructions for setting up SonarCloud can be found in [sonar-project.properties](./sonar-project.properties).
-
-## Licence
-
-THIS INFORMATION IS LICENSED UNDER THE CONDITIONS OF THE OPEN GOVERNMENT LICENCE found at:
-
-<http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3>
-
-The following attribution statement MUST be cited in your products and applications when using this information.
-
-> Contains public sector information licensed under the Open Government license v3
-
-### About the licence
-
-The Open Government Licence (OGL) was developed by the Controller of Her Majesty's Stationery Office (HMSO) to enable
-information providers in the public sector to license the use and re-use of their information under a common open
-licence.
-
-It is designed to encourage use and re-use of information freely and flexibly, with only a few conditions.
+A safe administration journey requires stronger authentication, authorisation, audit and separation-of-duties decisions. It should not be added as an unprotected set of forms around the current admin API.

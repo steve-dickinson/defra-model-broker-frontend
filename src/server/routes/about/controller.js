@@ -1,20 +1,11 @@
-/**
- * A GDS styled example about page controller.
- * Provided as an example, remove or modify as required.
- */
 export const aboutController = {
   handler(_request, h) {
     return h.view('about/index', {
-      pageTitle: 'About',
-      heading: 'About',
+      pageTitle: 'About the Model Broker',
+      heading: 'About the Model Broker',
       breadcrumbs: [
-        {
-          text: 'Home',
-          href: '/'
-        },
-        {
-          text: 'About'
-        }
+        { text: 'Home', href: '/' },
+        { text: 'About the Model Broker' }
       ]
     })
   }

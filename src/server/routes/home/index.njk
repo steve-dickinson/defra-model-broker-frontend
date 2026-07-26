@@ -1,17 +1,83 @@
 {% extends 'layouts/page.njk' %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
 
 {% block content %}
-  {{ appHeading({
-    text: heading,
-    caption: "defra-model-broker-frontend"
-  }) }}
-
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <div class="govuk-body" data-testid="app-page-body">
-        <p></p>
-      </div>
+      {{ appHeading({ text: heading }) }}
+
+      <p class="govuk-body-l">
+        The Model Broker gives teams a stable way to use model aliases without building directly against a supplier API.
+      </p>
+
+      <p class="govuk-body">
+        It applies access, deployment-control and spending rules before routing each request to an eligible model deployment.
+      </p>
+
+      {{ govukButton({
+        text: "Test a model",
+        href: "/playground",
+        isStartButton: true
+      }) }}
     </div>
   </div>
 
+  {% if not serviceAvailable %}
+    {{ govukNotificationBanner({
+      titleText: "There is a problem",
+      html: '<p class="govuk-notification-banner__heading">The Model Broker is not available.</p>'
+    }) }}
+    <p class="govuk-body">{{ serviceError }}</p>
+    <p class="govuk-body">Check that the backend is running and the frontend has a valid <code>MODEL_BROKER_API_KEY</code>.</p>
+  {% else %}
+    <div class="govuk-grid-row govuk-!-margin-top-4">
+      <div class="govuk-grid-column-one-half">
+        <h2 class="govuk-heading-m">Your model access</h2>
+        <p class="govuk-body">
+          You can currently use <strong>{{ models | length }}</strong> model {% if models | length == 1 %}alias{% else %}aliases{% endif %}.
+        </p>
+        <ul class="govuk-list govuk-list--spaced">
+          {% for model in models %}
+            <li>
+              <a class="govuk-link" href="/models#{{ model.anchor }}">{{ model.display_name }}</a>
+              {% if 'EXPERIMENTAL' in model.control_profiles %}
+                {{ govukTag({ text: "Experimental", classes: "govuk-tag--grey" }) }}
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="govuk-body"><a class="govuk-link" href="/models">View all model details</a></p>
+      </div>
+
+      <div class="govuk-grid-column-one-half">
+        <h2 class="govuk-heading-m">AI credit allocation</h2>
+        {{ govukSummaryList({
+          rows: [
+            { key: { text: "Allocated" }, value: { text: usage.allocated | formatCurrency } },
+            { key: { text: "Spent" }, value: { text: usage.spent | formatCurrency } },
+            { key: { text: "Reserved" }, value: { text: usage.reserved | formatCurrency } },
+            { key: { text: "Remaining" }, value: { text: usage.remaining | formatCurrency } }
+          ]
+        }) }}
+        <p class="govuk-body"><a class="govuk-link" href="/usage">View usage by model</a></p>
+      </div>
+    </div>
+
+    <div class="govuk-grid-row govuk-!-margin-top-5">
+      <div class="govuk-grid-column-two-thirds">
+        <h2 class="govuk-heading-m">What the broker does</h2>
+        <ol class="govuk-list govuk-list--number">
+          <li>Checks the calling service is allowed to use the requested model alias.</li>
+          <li>Filters deployments using classification and minimum control-profile rules.</li>
+          <li>Reserves AI credits before making the provider call.</li>
+          <li>Routes to an eligible local, self-hosted or managed deployment.</li>
+          <li>Records tokens, cost, latency and the deployment that actually served the request.</li>
+        </ol>
+      </div>
+    </div>
+  {% endif %}
 {% endblock %}

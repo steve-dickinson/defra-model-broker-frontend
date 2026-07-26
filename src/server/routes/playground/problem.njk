@@ -1,0 +1,16 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {{ appHeading({ text: heading }) }}
+      <p class="govuk-body-l">{{ message }}</p>
+      <p class="govuk-body">
+        The broker may have rejected the request because no deployment satisfied the model, classification or control-profile policy, the team allocation was exhausted, or the provider was unavailable.
+      </p>
+      {{ govukButton({ text: "Change the request", href: "/playground" }) }}
+      <p class="govuk-body"><a class="govuk-link" href="/models">View available models</a></p>
+    </div>
+  </div>
+{% endblock %}

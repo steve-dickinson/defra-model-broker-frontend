@@ -1,18 +1,65 @@
 {% extends 'layouts/page.njk' %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
 
 {% block content %}
-  {{ appHeading({
-    text: heading,
-    caption: "defra-model-broker-frontend"
-  }) }}
-
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <div class="govuk-body" data-testid="app-page-body">
-        <p>
-        </p>
-      </div>
+      {{ appHeading({ text: heading }) }}
+
+      <p class="govuk-body-l">
+        The Model Broker is a provider-neutral access layer between Defra services and AI model deployments.
+      </p>
+
+      <h2 class="govuk-heading-m">Why use a broker</h2>
+      <p class="govuk-body">
+        Without a broker, each team can become responsible for supplier credentials, SDKs, provider-specific model names, cost controls and policy decisions. The broker centralises those concerns behind one internal contract.
+      </p>
+
+      <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+        <li>Teams request stable model aliases instead of supplier model identifiers.</li>
+        <li>Provider credentials stay in the broker and are not distributed to consuming applications.</li>
+        <li>Entitlements, classifications, deployment controls and AI credits are enforced consistently.</li>
+        <li>The underlying deployment can change after evaluation without changing every consumer.</li>
+        <li>Usage records show which deployment served each request and what it cost.</li>
+      </ul>
+
+      <h2 class="govuk-heading-m">Model aliases and deployments</h2>
+      <p class="govuk-body">
+        A model alias describes the capability an application asks for, such as <code>defra/general-small</code>. One or more local, self-hosted or managed deployments can sit behind that alias.
+      </p>
+
+      {{ govukInsetText({
+        text: "Provider abstraction reduces integration lock-in, but replacement models still need quality, safety, prompt and performance evaluation."
+      }) }}
+
+      <h2 class="govuk-heading-m">Deployment control profiles</h2>
+      <p class="govuk-body">
+        Control profiles are prototype policy bundles used to filter deployments before routing. They are not Government Security Classifications or proof that a deployment has passed assurance.
+      </p>
+
+      <dl class="govuk-summary-list">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Experimental</dt>
+          <dd class="govuk-summary-list__value">Development-only routes using synthetic or approved test data.</dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Enterprise external</dt>
+          <dd class="govuk-summary-list__value">Approved enterprise APIs with contractual controls.</dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Managed cloud</dt>
+          <dd class="govuk-summary-list__value">Approved cloud deployments with defined technical controls.</dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Defra controlled</dt>
+          <dd class="govuk-summary-list__value">Assured Defra-operated runtime and controlled model artefacts.</dd>
+        </div>
+      </dl>
+
+      <h2 class="govuk-heading-m">What this prototype does not prove</h2>
+      <p class="govuk-body">
+        The prototype demonstrates access, routing, metering and provider abstraction. It does not by itself approve a model, provider, developer machine or workload for production data.
+      </p>
     </div>
   </div>
-
 {% endblock %}

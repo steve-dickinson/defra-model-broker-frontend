@@ -1,0 +1,116 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/character-count/macro.njk" import govukCharacterCount %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if errorList.length %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: errorList
+        }) }}
+      {% endif %}
+
+      {{ appHeading({ text: heading }) }}
+
+      <p class="govuk-body-l">
+        Send a prompt through the broker and see the model response, token usage, cost and control profile used.
+      </p>
+
+      <form method="post" action="/playground" novalidate>
+        {{ govukRadios({
+          idPrefix: "model",
+          name: "model",
+          fieldset: {
+            legend: {
+              text: "Choose a model",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          errorMessage: errors.model,
+          items: modelItems
+        }) }}
+
+        {{ govukCharacterCount({
+          id: "prompt",
+          name: "prompt",
+          label: {
+            text: "Prompt",
+            classes: "govuk-label--m"
+          },
+          hint: {
+            text: "Do not include personal, sensitive or operational information in this prototype."
+          },
+          value: values.prompt,
+          rows: 8,
+          maxlength: 10000,
+          errorMessage: errors.prompt
+        }) }}
+
+        {{ govukRadios({
+          idPrefix: "data-classification",
+          name: "dataClassification",
+          fieldset: {
+            legend: {
+              text: "Data classification",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          hint: {
+            text: "The broker removes deployments that are not approved for the selected classification."
+          },
+          errorMessage: errors.dataClassification,
+          items: classificationItems
+        }) }}
+
+        {{ govukRadios({
+          idPrefix: "minimum-control-profile",
+          name: "minimumControlProfile",
+          fieldset: {
+            legend: {
+              text: "Minimum deployment control profile",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          hint: {
+            text: "A stronger profile can reduce the number of eligible deployments. The request cannot weaken the team's baseline policy."
+          },
+          errorMessage: errors.minimumControlProfile,
+          items: controlProfileItems
+        }) }}
+
+        {{ govukInput({
+          id: "max-tokens",
+          name: "maxTokens",
+          classes: "govuk-input--width-5",
+          label: {
+            text: "Maximum output tokens",
+            classes: "govuk-label--m"
+          },
+          hint: {
+            text: "Use a smaller limit to control response length and potential cost."
+          },
+          value: values.maxTokens,
+          inputmode: "numeric",
+          spellcheck: false,
+          errorMessage: errors.maxTokens
+        }) }}
+
+        {{ govukButton({
+          text: "Send prompt",
+          preventDoubleClick: true
+        }) }}
+      </form>
+
+      {{ govukDetails({
+        summaryText: "How the broker chooses a deployment",
+        html: '<p class="govuk-body">The broker checks model entitlement, data classification, the team and request control profiles, and available AI credits. It then ranks only the eligible deployments.</p>'
+      }) }}
+    </div>
+  </div>
+{% endblock %}

@@ -14,7 +14,6 @@ const isTest = process.env.NODE_ENV === 'test'
 const isDevelopment = process.env.NODE_ENV === 'development'
 
 convict.addFormats(convictFormatWithValidator)
-
 export const config = convict({
   serviceVersion: {
     doc: 'The service version, this variable is injected into your docker container in CDP environments',
@@ -44,7 +43,8 @@ export const config = convict({
   serviceName: {
     doc: 'Applications Service Name',
     format: String,
-    default: 'defra-model-broker-frontend'
+    default: 'Defra Model Broker',
+    env: 'SERVICE_NAME'
   },
   root: {
     doc: 'Project root',
@@ -80,7 +80,7 @@ export const config = convict({
       env: 'LOG_ENABLED'
     },
     level: {
-      doc: 'Logging level',
+      doc: 'Log level',
       format: ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'],
       default: 'info',
       env: 'LOG_LEVEL'
@@ -112,6 +112,27 @@ export const config = convict({
     format: Boolean,
     default: isProduction,
     env: 'ENABLE_SECURE_CONTEXT'
+  },
+  modelBroker: {
+    baseUrl: {
+      doc: 'Base URL for the Defra Model Broker API',
+      format: 'url',
+      default: 'http://localhost:8085',
+      env: 'MODEL_BROKER_BASE_URL'
+    },
+    apiKey: {
+      doc: 'API key used by the frontend server to call the Model Broker',
+      format: String,
+      default: '',
+      env: 'MODEL_BROKER_API_KEY',
+      sensitive: true
+    },
+    requestTimeoutMs: {
+      doc: 'Timeout for Model Broker requests in milliseconds',
+      format: 'nat',
+      default: 60000,
+      env: 'MODEL_BROKER_REQUEST_TIMEOUT_MS'
+    }
   },
   session: {
     cache: {
@@ -216,5 +237,4 @@ export const config = convict({
     }
   }
 })
-
 config.validate({ allowed: 'strict' })
